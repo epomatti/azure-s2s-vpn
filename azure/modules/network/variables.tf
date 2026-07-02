@@ -10,15 +10,22 @@ variable "resource_group_name" {
   type = string
 }
 
-variable "vpn_remote_ingress_address_prefixes" {
-  type = list(string)
-}
-
-variable "vpn_remote_egress_address_prefixes" {
-  type = list(string)
-}
-
 variable "allowed_admin_public_ips" {
+  type = list(string)
+}
+
+variable "hub_vnet_address_space" {
+  type = list(string)
+}
+variable "hub_vnet_gateway_subnet_address_space" {
+  type = list(string)
+}
+
+variable "spoke_vnet_address_space" {
+  type = list(string)
+}
+
+variable "spoke_vnet_servers_subnet_address_space" {
   type = list(string)
 }
 

@@ -44,8 +44,41 @@ variable "vgw_bgp_route_translation_for_nat_enabled" {
   type = bool
 }
 
+### Virtual Network ###
+variable "hub_vnet_address_space" {
+  type = list(string)
+}
+variable "hub_vnet_gateway_subnet_address_space" {
+  type = list(string)
+}
+
+variable "spoke_vnet_address_space" {
+  type = list(string)
+}
+
+variable "spoke_vnet_servers_subnet_address_space" {
+  type = list(string)
+}
+
+# Routes
+variable "route_vpn_address_prefix" {
+  type = string
+}
+
 ### VPN NAT ###
-variable "remote_network_cidr" {
+variable "vgw_nat_rule_egress_internal_mapping" {
+  type = string
+}
+
+variable "vgw_nat_rule_egress_external_mapping" {
+  type = string
+}
+
+variable "vgw_nat_rule_ingress_internal_mapping" {
+  type = string
+}
+
+variable "vgw_nat_rule_ingress_external_mapping" {
   type = string
 }
 

@@ -9,17 +9,21 @@ locals {
 }
 
 module "hub" {
-  source              = "./hub"
-  workload            = var.workload
-  location            = var.location
-  resource_group_name = var.resource_group_name
+  source                       = "./hub"
+  workload                     = var.workload
+  location                     = var.location
+  resource_group_name          = var.resource_group_name
+  address_space                = var.hub_vnet_address_space
+  gateway_subnet_address_space = var.hub_vnet_gateway_subnet_address_space
 }
 
 module "spoke" {
-  source              = "./spoke"
-  workload            = var.workload
-  location            = var.location
-  resource_group_name = var.resource_group_name
+  source                       = "./spoke"
+  workload                     = var.workload
+  location                     = var.location
+  resource_group_name          = var.resource_group_name
+  address_space                = var.spoke_vnet_address_space
+  servers_subnet_address_space = var.spoke_vnet_servers_subnet_address_space
 }
 
 module "nsg_servers" {
@@ -29,8 +33,8 @@ module "nsg_servers" {
   resource_group_name                 = var.resource_group_name
   subnet_id                           = module.spoke.servers_subnet_id
   allowed_admin_public_ips            = var.allowed_admin_public_ips
-  vpn_remote_ingress_address_prefixes = var.vpn_remote_ingress_address_prefixes
-  vpn_remote_egress_address_prefixes  = var.vpn_remote_egress_address_prefixes
+  # vpn_remote_ingress_address_prefixes = var.vpn_remote_ingress_address_prefixes
+  # vpn_remote_egress_address_prefixes  = var.vpn_remote_egress_address_prefixes
 }
 
 module "hub_flow_logs" {

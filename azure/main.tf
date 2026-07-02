@@ -10,12 +10,6 @@ terraform {
 locals {
   zones        = [1, 2, 3]
   primary_zone = local.zones[0]
-
-  # Remote NAT Address Prefixes
-  remote_nat_ingress_cidr             = "192.168.200.0/24"
-  remote_nat_egress_cidr              = "192.168.100.0/24"
-  remote_nat_ingress_address_prefixes = [local.remote_nat_ingress_cidr]
-  remote_nat_egress_address_prefixes  = [local.remote_nat_egress_cidr]
 }
 
 module "resource_groups" {
@@ -38,13 +32,16 @@ module "storage_troubleshoot" {
 }
 
 module "network" {
-  source                              = "./modules/network"
-  workload                            = var.workload
-  resource_group_name                 = module.resource_groups.network
-  location                            = var.location
-  vpn_remote_ingress_address_prefixes = local.remote_nat_ingress_address_prefixes
-  vpn_remote_egress_address_prefixes  = local.remote_nat_egress_address_prefixes
-  allowed_admin_public_ips            = var.allowed_admin_public_ips
+  source                   = "./modules/network"
+  workload                 = var.workload
+  resource_group_name      = module.resource_groups.network
+  location                 = var.location
+  allowed_admin_public_ips = var.allowed_admin_public_ips
+
+  hub_vnet_address_space                  = var.hub_vnet_address_space
+  hub_vnet_gateway_subnet_address_space   = var.hub_vnet_gateway_subnet_address_space
+  spoke_vnet_address_space                = var.spoke_vnet_address_space
+  spoke_vnet_servers_subnet_address_space = var.spoke_vnet_servers_subnet_address_space
 
   # Flow Logs
   storage_account_id         = module.storage_troubleshoot.storage_account_id
@@ -93,7 +90,7 @@ module "routes" {
   resource_group_name     = module.resource_groups.network
   location                = var.location
   servers_subnet_id       = module.network.servers_subnet_id
-  remote_nat_ingress_cidr = local.remote_nat_ingress_cidr
+  remote_nat_ingress_cidr = var.route_vpn_address_prefix
 
   depends_on = [
     module.gateway
@@ -106,10 +103,10 @@ module "gateway_nat_rules" {
   resource_group_name          = module.resource_groups.network
   location                     = var.location
   vgw_id                       = module.gateway.vgw_id
-  ingress_nat_external_mapping = local.remote_nat_ingress_cidr
-  ingress_nat_internal_mapping = var.remote_network_cidr
-  egress_nat_external_mapping  = local.remote_nat_egress_cidr
-  egress_nat_internal_mapping  = module.network.servers_subnet_address_prefixes[0]
+  ingress_nat_external_mapping = var.vgw_nat_rule_ingress_external_mapping
+  ingress_nat_internal_mapping = var.vgw_nat_rule_ingress_internal_mapping
+  egress_nat_external_mapping  = var.vgw_nat_rule_egress_external_mapping
+  egress_nat_internal_mapping  = var.vgw_nat_rule_egress_internal_mapping
 
   depends_on = [
     module.gateway

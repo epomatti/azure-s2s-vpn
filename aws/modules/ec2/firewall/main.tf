@@ -3,7 +3,7 @@ data "aws_subnet" "selected" {
 }
 
 locals {
-  name = "pfsense-firewall"
+  name = "fortigate"
 }
 
 resource "aws_iam_instance_profile" "default" {
@@ -11,16 +11,9 @@ resource "aws_iam_instance_profile" "default" {
   role = aws_iam_role.default.id
 }
 
-resource "aws_eip" "admin" {
-  domain            = "vpc"
-  network_interface = aws_network_interface.admin.id
-}
-
 resource "aws_eip" "wan" {
   domain            = "vpc"
   network_interface = aws_network_interface.wan.id
-
-  depends_on = [aws_network_interface_attachment.wan]
 }
 
 resource "aws_instance" "default" {
@@ -48,7 +41,7 @@ resource "aws_instance" "default" {
   }
 
   primary_network_interface {
-    network_interface_id = aws_network_interface.admin.id
+    network_interface_id = aws_network_interface.wan.id
   }
 
   lifecycle {
@@ -64,16 +57,6 @@ resource "aws_instance" "default" {
   }
 }
 
-resource "aws_network_interface" "admin" {
-  subnet_id         = var.public_subnet_id
-  security_groups   = [aws_security_group.default.id]
-  source_dest_check = false
-
-  tags = {
-    Name = "nic-${local.name}-admin"
-  }
-}
-
 resource "aws_network_interface" "wan" {
   subnet_id         = var.public_subnet_id
   security_groups   = [aws_security_group.default.id]
@@ -84,6 +67,7 @@ resource "aws_network_interface" "wan" {
   }
 }
 
+
 resource "aws_network_interface" "private" {
   subnet_id         = var.private_subnet_id
   security_groups   = [aws_security_group.default.id]
@@ -92,12 +76,6 @@ resource "aws_network_interface" "private" {
   tags = {
     Name = "nic-${local.name}-private"
   }
-}
-
-resource "aws_network_interface_attachment" "wan" {
-  instance_id          = aws_instance.default.id
-  network_interface_id = aws_network_interface.wan.id
-  device_index         = 1
 }
 
 resource "aws_network_interface_attachment" "private" {
