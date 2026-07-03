@@ -48,4 +48,6 @@ https://docs.fortinet.com/document/fortigate/8.0.0/administration-guide/255100/i
 
 ### Network Security Group (NSG) Rules
 
-|
+```sh
+nc -zv server.aws.vpn 80
+```
