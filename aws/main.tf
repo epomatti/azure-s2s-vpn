@@ -20,11 +20,25 @@ module "vpc" {
   vpc_public_subnet_cidr = var.vpc_public_subnet_cidr
 }
 
-module "flow_log" {
-  source   = "./modules/flow_log"
+module "cloudwatch" {
+  source   = "./modules/cloudwatch"
   workload = var.workload
-  vpc_id   = module.vpc.vpc_id
-  vpc_arn  = module.vpc.vpc_arn
+}
+
+module "iam_flow_log" {
+  source   = "./modules/iam/flow_log"
+  workload = var.workload
+}
+
+module "flow_log" {
+  source        = "./modules/flow_log"
+  workload      = var.workload
+  vpc_id        = module.vpc.vpc_id
+  vpc_arn       = module.vpc.vpc_arn
+  log_group_arn = module.cloudwatch.log_group_arn
+  iam_role_arn  = module.iam_flow_log.iam_role_arn
+
+  depends_on = [module.iam_flow_log, module.cloudwatch]
 }
 
 module "firewall" {

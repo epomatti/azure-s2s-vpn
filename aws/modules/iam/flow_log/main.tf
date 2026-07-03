@@ -1,0 +1,61 @@
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
+locals {
+  account = data.aws_caller_identity.current.account_id
+  region  = data.aws_region.current.region
+}
+
+resource "aws_iam_role" "flow_log" {
+  name = "${var.workload}-flowlog-role"
+
+  # Based on this: https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-cwl.html
+  assume_role_policy = jsonencode({
+    "Version" : "2012-10-17",
+    "Statement" : [
+      {
+        "Effect" : "Allow",
+        "Principal" : {
+          "Service" : "vpc-flow-logs.amazonaws.com"
+        },
+        "Action" : "sts:AssumeRole",
+        "Condition" : {
+          "StringEquals" : {
+            "aws:SourceAccount" : "${local.account}"
+          },
+          "ArnLike" : {
+            "aws:SourceArn" : "arn:aws:ec2:${local.region}:${local.account}:vpc-flow-log/*"
+          }
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "cloudwatch" {
+  name = "${var.workload}-flowlog-policy"
+  role = aws_iam_role.flow_log.id
+
+  # Based on this: https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/iam-access-control-overview-cwl.html
+  policy = jsonencode({
+    "Version" : "2012-10-17",
+    "Statement" : [
+      {
+        "Effect" : "Allow",
+        "Action" : [
+          "logs:CreateLogGroup",
+          "logs:CreateLogStream",
+          "logs:PutLogEvents",
+          "logs:DescribeLogGroups",
+          "logs:DescribeLogStreams"
+        ],
+        "Resource" : [
+          "arn:aws:logs:${local.region}:${local.account}:log-group:*",
+          "arn:aws:logs:${local.region}:${local.account}:log-group:*:*",
+          "arn:aws:logs:${local.region}:${local.account}:log-group:*:log-stream:*",
+          "arn:aws:logs:${local.region}:${local.account}:destination:*",
+        ],
+      }
+    ]
+  })
+}
