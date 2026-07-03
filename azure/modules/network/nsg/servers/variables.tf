@@ -17,3 +17,11 @@ variable "subnet_id" {
 variable "allowed_admin_public_ips" {
   type = list(string)
 }
+
+variable "nsg_allow_vpn_ingress_address_prefixes" {
+  type = list(string)
+}
+
+variable "nsg_allow_vpn_egress_address_prefixes" {
+  type = list(string)
+}

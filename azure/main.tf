@@ -43,6 +43,9 @@ module "network" {
   spoke_vnet_address_space                = var.spoke_vnet_address_space
   spoke_vnet_servers_subnet_address_space = var.spoke_vnet_servers_subnet_address_space
 
+  nsg_allow_vpn_ingress_address_prefixes = var.nsg_allow_vpn_ingress_address_prefixes
+  nsg_allow_vpn_egress_address_prefixes  = var.nsg_allow_vpn_egress_address_prefixes
+
   # Flow Logs
   storage_account_id         = module.storage_troubleshoot.storage_account_id
   log_analytics_workspace_id = module.monitoring.log_analytics_workspace_id

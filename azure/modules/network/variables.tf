@@ -29,6 +29,15 @@ variable "spoke_vnet_servers_subnet_address_space" {
   type = list(string)
 }
 
+### Network Security Group (NSG) Rules
+variable "nsg_allow_vpn_ingress_address_prefixes" {
+  type = list(string)
+}
+
+variable "nsg_allow_vpn_egress_address_prefixes" {
+  type = list(string)
+}
+
 ### Flow Logs
 variable "storage_account_id" {
   type = string
