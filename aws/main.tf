@@ -20,6 +20,13 @@ module "vpc" {
   vpc_public_subnet_cidr = var.vpc_public_subnet_cidr
 }
 
+module "flow_log" {
+  source   = "./modules/flow_log"
+  workload = var.workload
+  vpc_id   = module.vpc.vpc_id
+  vpc_arn  = module.vpc.vpc_arn
+}
+
 module "firewall" {
   source            = "./modules/ec2/firewall"
   vpc_id            = module.vpc.vpc_id
