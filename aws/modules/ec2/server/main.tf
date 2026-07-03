@@ -109,7 +109,7 @@ resource "aws_security_group_rule" "allow_ingress_http" {
   from_port         = 80
   to_port           = 80
   protocol          = "TCP"
-  cidr_blocks       = ["0.0.0.0/0"]
+  cidr_blocks       = [var.remote_vpn_workload_cidr]
   security_group_id = aws_security_group.default.id
 }
 
@@ -118,7 +118,7 @@ resource "aws_security_group_rule" "allow_ingress_https" {
   from_port         = 443
   to_port           = 443
   protocol          = "TCP"
-  cidr_blocks       = ["0.0.0.0/0"]
+  cidr_blocks       = [var.remote_vpn_workload_cidr]
   security_group_id = aws_security_group.default.id
 }
 
@@ -146,7 +146,7 @@ resource "aws_security_group_rule" "icmp_ingress" {
   from_port         = -1
   to_port           = -1
   protocol          = "ICMP"
-  cidr_blocks       = ["0.0.0.0/0"]
+  cidr_blocks       = [var.remote_vpn_workload_cidr]
   security_group_id = aws_security_group.default.id
 }
 

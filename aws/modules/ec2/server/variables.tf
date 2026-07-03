@@ -21,3 +21,7 @@ variable "volume_size" {
 variable "private_ip" {
   type = string
 }
+
+variable "remote_vpn_workload_cidr" {
+  type = string
+}

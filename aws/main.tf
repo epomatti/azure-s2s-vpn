@@ -31,13 +31,14 @@ module "firewall" {
 }
 
 module "server" {
-  source        = "./modules/ec2/server"
-  vpc_id        = module.vpc.vpc_id
-  subnet_id     = module.vpc.private_subnet_id
-  ami           = var.ec2_server_ami
-  instance_type = var.ec2_server_instance_type
-  volume_size   = var.ec2_server_volume_size
-  private_ip    = var.ec2_server_private_ip
+  source                   = "./modules/ec2/server"
+  vpc_id                   = module.vpc.vpc_id
+  subnet_id                = module.vpc.private_subnet_id
+  ami                      = var.ec2_server_ami
+  instance_type            = var.ec2_server_instance_type
+  volume_size              = var.ec2_server_volume_size
+  private_ip               = var.ec2_server_private_ip
+  remote_vpn_workload_cidr = var.remote_vpn_workload_cidr
 
   # Wait for the NAT Gateway
   depends_on = [module.vpc]
