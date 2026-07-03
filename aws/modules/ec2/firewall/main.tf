@@ -152,6 +152,15 @@ resource "aws_security_group_rule" "allow_ingress_https" {
   security_group_id = aws_security_group.default.id
 }
 
+resource "aws_security_group_rule" "allow_ingress_http_admin" {
+  type              = "ingress"
+  from_port         = 8080
+  to_port           = 8080
+  protocol          = "TCP"
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = aws_security_group.default.id
+}
+
 resource "aws_security_group_rule" "allow_ingress_https_admin" {
   type              = "ingress"
   from_port         = 8443
