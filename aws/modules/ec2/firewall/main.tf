@@ -133,8 +133,7 @@ data "aws_vpc" "selected" {
   id = var.vpc_id
 }
 
-### Generic HTTP  Rules ###
-
+### HTTP/Web Rules ###
 resource "aws_security_group_rule" "allow_ingress_http" {
   type              = "ingress"
   from_port         = 80
@@ -148,6 +147,15 @@ resource "aws_security_group_rule" "allow_ingress_https" {
   type              = "ingress"
   from_port         = 443
   to_port           = 443
+  protocol          = "TCP"
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = aws_security_group.default.id
+}
+
+resource "aws_security_group_rule" "allow_ingress_https_admin" {
+  type              = "ingress"
+  from_port         = 8443
+  to_port           = 8443
   protocol          = "TCP"
   cidr_blocks       = ["0.0.0.0/0"]
   security_group_id = aws_security_group.default.id
@@ -167,16 +175,6 @@ resource "aws_security_group_rule" "allow_egress_internet_https" {
   from_port         = 443
   to_port           = 443
   protocol          = "TCP"
-  cidr_blocks       = ["0.0.0.0/0"]
-  security_group_id = aws_security_group.default.id
-}
-
-resource "aws_security_group_rule" "allow_all_egress" {
-  description       = "Allow All Egress"
-  type              = "egress"
-  from_port         = -1
-  to_port           = -1
-  protocol          = "-1"
   cidr_blocks       = ["0.0.0.0/0"]
   security_group_id = aws_security_group.default.id
 }
@@ -202,22 +200,12 @@ resource "aws_security_group_rule" "allow_ingress_udp_4500" {
   security_group_id = aws_security_group.default.id
 }
 
-resource "aws_security_group_rule" "allow_ingress_openvpn" {
-  description       = "OpenVPN"
+resource "aws_security_group_rule" "allow_ingress_esp" {
+  description       = "ESP50"
   type              = "ingress"
-  from_port         = 1194
-  to_port           = 1194
-  protocol          = "UDP"
-  cidr_blocks       = ["0.0.0.0/0"]
-  security_group_id = aws_security_group.default.id
-}
-
-resource "aws_security_group_rule" "allow_all_ingress" {
-  description       = "Allow All Ingress"
-  type              = "ingress"
-  from_port         = -1
-  to_port           = -1
-  protocol          = "-1"
+  from_port         = 50
+  to_port           = 50
+  protocol          = "50"
   cidr_blocks       = ["0.0.0.0/0"]
   security_group_id = aws_security_group.default.id
 }
@@ -243,21 +231,32 @@ resource "aws_security_group_rule" "allow_egress_icmp" {
   security_group_id = aws_security_group.default.id
 }
 
-### Application ###
-resource "aws_security_group_rule" "allow_application_ingress_vpc_http" {
-  type              = "ingress"
-  from_port         = 80
-  to_port           = 80
-  protocol          = "TCP"
-  cidr_blocks       = [data.aws_vpc.selected.cidr_block]
+resource "aws_security_group_rule" "allow_egress_udp_500" {
+  description       = "UDP500"
+  type              = "egress"
+  from_port         = 500
+  to_port           = 500
+  protocol          = "UDP"
+  cidr_blocks       = ["0.0.0.0/0"]
   security_group_id = aws_security_group.default.id
 }
 
-resource "aws_security_group_rule" "allow_application_ingress_vpc_https" {
-  type              = "ingress"
-  from_port         = 443
-  to_port           = 443
-  protocol          = "TCP"
-  cidr_blocks       = [data.aws_vpc.selected.cidr_block]
+resource "aws_security_group_rule" "allow_egress_udp_4500" {
+  description       = "UDP4500"
+  type              = "egress"
+  from_port         = 4500
+  to_port           = 4500
+  protocol          = "UDP"
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = aws_security_group.default.id
+}
+
+resource "aws_security_group_rule" "allow_egress_esp" {
+  description       = "ESP50"
+  type              = "egress"
+  from_port         = 50
+  to_port           = 50
+  protocol          = "50"
+  cidr_blocks       = ["0.0.0.0/0"]
   security_group_id = aws_security_group.default.id
 }
