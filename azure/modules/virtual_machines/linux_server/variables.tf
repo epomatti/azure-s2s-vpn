@@ -17,3 +17,7 @@ variable "subnet_id" {
 variable "zone" {
   type = number
 }
+
+variable "private_ip_address" {
+  type = string
+}

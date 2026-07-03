@@ -20,7 +20,7 @@ resource "azurerm_network_interface" "main" {
     name                          = "ipconfig001"
     subnet_id                     = var.subnet_id
     private_ip_address_allocation = "Static"
-    private_ip_address            = "172.16.100.10"
+    private_ip_address            = var.private_ip_address
     public_ip_address_id          = azurerm_public_ip.main.id
   }
 

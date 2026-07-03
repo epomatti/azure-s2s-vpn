@@ -20,9 +20,9 @@ resource "azurerm_virtual_network_gateway_connection" "default" {
   egress_nat_rule_ids  = var.egress_nat_rule_ids
 
   ipsec_policy {
-    dh_group         = "DHGroup14"
     ike_encryption   = "AES256"
     ike_integrity    = "SHA256"
+    dh_group         = "DHGroup14"
     ipsec_encryption = "AES256"
     ipsec_integrity  = "SHA256"
     pfs_group        = "PFS2048"

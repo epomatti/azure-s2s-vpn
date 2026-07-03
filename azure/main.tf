@@ -98,6 +98,7 @@ module "routes" {
 }
 
 module "gateway_nat_rules" {
+  count                        = var.create_nat_rules ? 1 : 0
   source                       = "./modules/vpn_gateway/nat_rules"
   workload                     = var.workload
   resource_group_name          = module.resource_groups.network
@@ -114,7 +115,7 @@ module "gateway_nat_rules" {
 }
 
 module "local_network_gateway" {
-  count               = var.lgw_create ? 1 : 0
+  count               = var.create_lgw ? 1 : 0
   source              = "./modules/vpn_gateway/local_network_gateway"
   workload            = var.workload
   resource_group_name = module.resource_groups.network
@@ -124,7 +125,7 @@ module "local_network_gateway" {
 }
 
 module "vpn_connection" {
-  count                      = var.vcn_create ? 1 : 0
+  count                      = var.create_vpn ? 1 : 0
   source                     = "./modules/vpn_gateway/connection"
   workload                   = var.workload
   resource_group_name        = module.resource_groups.network
@@ -133,8 +134,14 @@ module "vpn_connection" {
   shared_key                 = var.vcn_shared_key
   bgp_enabled                = var.vcn_bgp_enabled
   local_network_gateway_id   = module.local_network_gateway[0].local_network_gateway_id
-  egress_nat_rule_ids        = module.gateway_nat_rules.egress_nat_rules
-  ingress_nat_rule_ids       = module.gateway_nat_rules.ingress_nat_rules
+  egress_nat_rule_ids        = var.create_nat_rules ? module.gateway_nat_rules[0].egress_nat_rules : []
+  ingress_nat_rule_ids       = var.create_nat_rules ? module.gateway_nat_rules[0].ingress_nat_rules : []
+
+  depends_on = [
+    module.gateway,
+    module.local_network_gateway,
+    module.gateway_nat_rules
+  ]
 }
 
 module "diagnostic_settings" {
@@ -157,4 +164,5 @@ module "linux_server" {
   workload            = var.workload
   subnet_id           = module.network.servers_subnet_id
   zone                = local.primary_zone
+  private_ip_address  = var.linux_server_private_ip_address
 }
