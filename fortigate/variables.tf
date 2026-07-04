@@ -1,7 +1,3 @@
-variable "aws_region" {
-  type = string
-}
-
 variable "token" {
   type = string
 }
