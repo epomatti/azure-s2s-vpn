@@ -4,63 +4,102 @@ terraform {
       source  = "hashicorp/aws"
       version = ">= 6.0.0"
     }
+    fortios = {
+      source  = "fortinetdev/fortios"
+      version = ">= 1.25.0"
+    }
   }
 }
 
-provider "aws" {
-  region = var.aws_region
+resource "fortios_vpnipsec_phase1interface" "azure" {
+  name         = "azure"
+  interface    = "port1"
+  nattraversal = "disable"
+  ike_version  = "2"
+  keylife      = 28800
+  peertype     = "any"
+  proposal     = "aes256-sha256"
+  dhgrp        = "14"
+  remote_gw    = var.azure_vpn_gateway_ip
+  psksecret    = var.psksecret
 }
 
-module "vpc" {
-  source                 = "./modules/vpc"
-  aws_region             = var.aws_region
-  workload               = var.workload
-  vpc_cidr               = var.vpc_cidr
-  vpc_priv_subnet_cidr   = var.vpc_priv_subnet_cidr
-  vpc_public_subnet_cidr = var.vpc_public_subnet_cidr
+resource "fortios_vpnipsec_phase2interface" "azure" {
+  name           = "azure"
+  phase1name     = fortios_vpnipsec_phase1interface.azure.name
+  proposal       = "aes256-sha256"
+  pfs            = "enable"
+  dhgrp          = "14"
+  keylifeseconds = 27000
+  src_subnet     = "0.0.0.0 0.0.0.0"
+  dst_subnet     = "0.0.0.0 0.0.0.0"
 }
 
-module "flow_log" {
-  source   = "./modules/flow_log"
-  workload = var.workload
-  vpc_id   = module.vpc.vpc_id
-  vpc_arn  = module.vpc.vpc_arn
+resource "fortios_firewall_address" "azure_network" {
+  name                 = "AzureNetwork"
+  associated_interface = fortios_vpnipsec_phase1interface.azure.name
+  type                 = "ipmask"
+  subnet               = var.address_network_subnet
 }
 
-module "firewall" {
-  source            = "./modules/ec2/firewall"
-  vpc_id            = module.vpc.vpc_id
-  public_subnet_id  = module.vpc.public_subnet_id
-  private_subnet_id = module.vpc.private_subnet_id
-  ami               = var.ec2_firewall_ami
-  instance_type     = var.ec2_firewall_instance_type
-  volume_size       = var.ec2_firewall_volume_size
+resource "fortios_firewall_policy" "to_azure_vpn" {
+  name        = "ToAzureVPN"
+  action      = "accept"
+  schedule    = "always"
+  nat         = "disable"
+  session_ttl = 0
+
+  srcintf {
+    name = "port2"
+  }
+
+  dstintf {
+    name = fortios_vpnipsec_phase1interface.azure.name
+  }
+  srcaddr {
+    name = "all"
+  }
+
+  dstaddr {
+    name = fortios_firewall_address.azure_network.name
+  }
+
+  service {
+    name = "ALL"
+  }
 }
 
-module "server" {
-  source                   = "./modules/ec2/server"
-  vpc_id                   = module.vpc.vpc_id
-  subnet_id                = module.vpc.private_subnet_id
-  ami                      = var.ec2_server_ami
-  instance_type            = var.ec2_server_instance_type
-  volume_size              = var.ec2_server_volume_size
-  private_ip               = var.ec2_server_private_ip
-  remote_vpn_workload_cidr = var.remote_vpn_workload_cidr
+resource "fortios_firewall_policy" "from_azure_vpn" {
+  name        = "FromAzureVPN"
+  action      = "accept"
+  schedule    = "always"
+  session_ttl = 0
 
-  # Wait for the NAT Gateway
-  depends_on = [module.vpc]
+  srcintf {
+    name = fortios_vpnipsec_phase1interface.azure.name
+  }
+  dstintf {
+    name = "port2"
+  }
+
+  srcaddr {
+    name = fortios_firewall_address.azure_network.name
+  }
+  dstaddr {
+    name = "all"
+  }
+
+  service {
+    name = "ALL"
+  }
+
+  nat = "disable"
 }
 
-### Remote Routes ###
-resource "aws_route" "r1" {
-  route_table_id         = module.vpc.private_route_table_id
-  destination_cidr_block = var.remote_vpn_workload_cidr
-  network_interface_id   = module.firewall.private_network_interface_id
-}
-
-#### Route53 ###
-module "route53" {
-  source                  = "./modules/route53"
-  vpc_id                  = module.vpc.vpc_id
-  azure_server_private_ip = var.azure_server_private_ip
+resource "fortios_router_static" "azure_vpn_route" {
+  dst      = var.static_route
+  device   = fortios_vpnipsec_phase1interface.azure.name
+  # gateway  = "0.0.0.0"
+  distance = 2
+  status   = "enable"
 }
