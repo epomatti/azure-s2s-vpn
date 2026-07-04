@@ -1,9 +1,5 @@
 terraform {
   required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = ">= 6.0.0"
-    }
     fortios = {
       source  = "fortinetdev/fortios"
       version = ">= 1.25.0"
@@ -99,7 +95,6 @@ resource "fortios_firewall_policy" "from_azure_vpn" {
 resource "fortios_router_static" "azure_vpn_route" {
   dst      = var.static_route
   device   = fortios_vpnipsec_phase1interface.azure.name
-  # gateway  = "0.0.0.0"
   distance = 2
   status   = "enable"
 }

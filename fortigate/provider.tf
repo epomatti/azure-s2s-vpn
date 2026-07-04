@@ -3,7 +3,3 @@ provider "fortios" {
   token    = var.token
   insecure = true
 }
-
-provider "aws" {
-  region = var.aws_region
-}
