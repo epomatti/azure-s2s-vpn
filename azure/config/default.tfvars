@@ -1,8 +1,8 @@
 ### General ###
-subscription_id          = "00000000-0000-0000-0000-000000000000"
+subscription_id          = ""
 location                 = "brazilsouth"
 workload                 = "litware"
-allowed_admin_public_ips = ["x.x.x.x/32"]
+allowed_admin_public_ips = [""]
 
 ### Virtual Network ###
 hub_vnet_address_space                  = ["10.0.0.0/8"]
@@ -11,8 +11,8 @@ spoke_vnet_address_space                = ["192.168.0.0/16"]
 spoke_vnet_servers_subnet_address_space = ["192.168.100.0/24"]
 
 # Network Security Group (NSG) Rules
-# nsg_allow_ingress_address_prefixes = ["192.168.200.0/24"]
-# nsg_allow_egress_address_prefixes  = ["192.168.200.0/24"]
+nsg_allow_vpn_ingress_address_prefixes = ["172.16.200.0/24"]
+nsg_allow_vpn_egress_address_prefixes  = ["172.16.200.0/24"]
 
 # Routes
 route_vpn_address_prefix = "172.16.200.0/24"
@@ -35,12 +35,12 @@ vgw_nat_rule_ingress_external_mapping = ""
 
 # Local Network Gateway
 create_lgw          = false
-lgw_gateway_address = "x.x.x.x"
+lgw_gateway_address = "56.126.89.234"
 lgw_address_space   = ["172.16.200.0/24"]
 
 # Local Gateway Connection
 create_vpn      = false
-vcn_shared_key  = "<secret>"
+vcn_shared_key  = ""
 vcn_bgp_enabled = false
 
 ### Private DNS Zone ###
