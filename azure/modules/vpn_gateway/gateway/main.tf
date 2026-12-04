@@ -13,6 +13,17 @@ resource "azurerm_public_ip" "gateway_001" {
   ip_version          = "IPv4"
 }
 
+resource "azurerm_public_ip" "gateway_002" {
+  name                = "pip-${local.name}-002"
+  resource_group_name = var.resource_group_name
+  location            = var.location
+  allocation_method   = "Static"
+  sku                 = "Standard"
+  sku_tier            = "Regional"
+  zones               = var.zones
+  ip_version          = "IPv4"
+}
+
 resource "azurerm_virtual_network_gateway" "main" {
   name                = local.name
   location            = var.location
@@ -33,6 +44,13 @@ resource "azurerm_virtual_network_gateway" "main" {
   ip_configuration {
     name                          = "vnetGatewayConfig001"
     public_ip_address_id          = azurerm_public_ip.gateway_001.id
+    private_ip_address_allocation = "Dynamic"
+    subnet_id                     = var.gateway_subnet_id
+  }
+
+  ip_configuration {
+    name                          = "vnetGatewayConfig002"
+    public_ip_address_id          = azurerm_public_ip.gateway_002.id
     private_ip_address_allocation = "Dynamic"
     subnet_id                     = var.gateway_subnet_id
   }
