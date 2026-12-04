@@ -22,8 +22,8 @@ vgw_vpn_type                              = "RouteBased"
 vgw_active_active                         = false
 vgw_bgp_enabled                           = false
 vgw_bgp_settings_asn                      = 65515
-vgw_sku                                   = "VpnGw2AZ"
-vgw_generation                            = "Generation2"
+vgw_sku                                   = "VpnGw1AZ"
+vgw_generation                            = "Generation1"
 vgw_bgp_route_translation_for_nat_enabled = false
 
 # NAT Rules

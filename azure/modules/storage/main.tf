@@ -12,7 +12,7 @@ resource "azurerm_storage_account" "default" {
   access_tier                = "Hot"
 
   # Networking
-  public_network_access_enabled = true
+  public_network_access = "Enabled"
 }
 
 resource "azurerm_role_assignment" "data_contributor" {

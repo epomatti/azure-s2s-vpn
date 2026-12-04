@@ -1,17 +1,3 @@
-terraform {
-  required_providers {
-    azurerm = {
-      source  = "hashicorp/azurerm"
-      version = ">= 4.0.0"
-    }
-  }
-}
-
-locals {
-  zones        = [1, 2, 3]
-  primary_zone = local.zones[0]
-}
-
 module "resource_groups" {
   source   = "./modules/resource_groups"
   workload = var.workload
